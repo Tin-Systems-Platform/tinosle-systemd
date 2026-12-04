@@ -11,7 +11,11 @@ export ROOTFS_DIR
 
 echo "Building root filesystem in $ROOTFS_DIR"
 
+make -C "$ROOT_DIR" buildInstaller
+install -Dm755 "$ROOT_DIR/build/installer/tinos-installer" "$ROOTFS_DIR/usr/sbin/tinos-installer"
+
 mkdir -p "$ROOTFS_DIR/bin" "$ROOTFS_DIR/usr/include" "$ROOTFS_DIR/sbin"
+
 
 if [[ -d "$ROOT_DIR/userland/bin" ]]; then
     cp -a "$ROOT_DIR/userland/bin/." "$ROOTFS_DIR/bin/"

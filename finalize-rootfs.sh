@@ -13,6 +13,9 @@ ln -sfn /usr/lib/systemd/system/multi-user.target "$ROOTFS_DIR/etc/systemd/syste
 install -d "$ROOTFS_DIR/etc/systemd/system/multi-user.target.wants"
 ln -sfn ../test.service "$ROOTFS_DIR/etc/systemd/system/multi-user.target.wants/test.service"
 
+tar -cpf "$ROOT_DIR/build/tinos-rootfs.tar" -C "$ROOTFS_DIR" .
+echo "Installable root filesystem archive created: $ROOT_DIR/build/tinos-rootfs.tar"
+
 echo "Building rootfs into initramfs.cpio.gz"
 
 cd "$ROOTFS_DIR"

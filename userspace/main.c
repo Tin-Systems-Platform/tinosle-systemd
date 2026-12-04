@@ -30,9 +30,15 @@ int main() {
             tinver();
         } else if (strcmp(cmd, "cver") == 0) {
             cver();
+        } else if (strcmp(cmd, "installer") == 0) {
+            execl("/usr/sbin/tinos-installer", "tinos-installer", (char *)NULL);
+            perror("could not start Tinos Installer");
         } else if (strcmp(cmd, "exit") == 0) {
             printf("goodbye!\n");
             break;
+        } else if (strcmp(cmd, "clear") == 0) {
+            printf("\033[2J\033[H");
+            fflush(stdout);
         } else {
             printf("unknown command: %s\n", cmd);
         }
