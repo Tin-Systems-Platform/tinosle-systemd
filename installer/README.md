@@ -2,32 +2,38 @@
 
 The installer is a native C terminal program. Run `installer` from the Tinos
 command prompt, or start `/usr/sbin/tinos-installer` as root. The menu accepts
-the arrow keys (and `j`/`k`) and Enter. Before writing, it displays the disk
-sizes and existing partition layout, then requires typing `ERASE` followed by
-the exact selected device path.
+arrow keys (or `j`/`k`) and Enter. Disk writes require a typed confirmation.
 
-The first version uses a fixed GPT layout: a 512 MiB FAT32 EFI System
-Partition and an ext4 root partition. It formats and mounts both partitions,
-unpacks a separate root filesystem archive, places the Limine EFI application
-and kernel on the EFI partition, and writes a Limine configuration that boots
-the installed ext4 root by UUID. Progress and command failures are logged to
-`/var/log/tinos-installer.log`; any failed operation is reported and mounted
-filesystems are unmounted during cleanup.
+Disk detection reads Linux sysfs, partition layouts come from the built-in GPT
+and MBR readers, and new partition tables are written by the installer. The
+automatic install layout is GPT with a 512 MiB FAT32 EFI System Partition and
+an EXT4 root partition. FAT32 formatting, mounting, boot-file copying, and
+rootfs tar extraction run in process. EXT4 creation uses the `libext2fs` C
+library directly; it does not call `mkfs.ext4`.
 
-## Runtime requirements
+The partition tools can append a Linux partition in trailing free space and
+format a selected unmounted partition as EXT4. Partition-boundary resize is
+currently allowed only for a blank, unformatted partition. The installer
+refuses to resize an EXT4 partition until it has an in-process filesystem
+resize implementation; changing an EXT4 partition boundary alone could damage
+its data. MBR layouts can be displayed, while partition creation and resize
+currently require GPT.
 
-The live root filesystem must provide `lsblk`, `sfdisk`,
-`mkfs.vfat`, `mkfs.ext4`, `mount`, `umount`, `mkdir`, `tar`, `cp`, and `blkid`.
-It also needs a Limine x86-64 UEFI application and a UEFI-bootable Limine ISO
-image. Those disk utilities and UEFI Limine files are not currently staged by
-the Tinos build scripts, so the installer reports missing tools/assets rather
-than attempting a partial installation. The installed kernel must have its
-storage controller and ext4 support built in because the installed system
-boots directly from its root partition without an initramfs.
+Progress and failures are logged to `/var/log/tinos-installer.log`. Failed
+installs report that the target may be incomplete and unmount filesystems that
+the installer mounted.
 
-`finalize-rootfs.sh` creates `build/tinos-rootfs.tar`. `buildIso.sh` places that
-archive and the boot files under `/install` in the ISO. Override the Limine
-locations with `LIMINE_DATA`, `LIMINE_EFI_BINARY`, and `LIMINE_EFI_CD_IMAGE`
-when building the ISO. At runtime, the installer mounts `/dev/sr0` read-only
-at `/run/install-media` to access the payload; the `TINOS_*` environment
-variables can override individual payload paths.
+## Build and runtime requirements
+
+The build host needs the `libext2fs` development headers and library, plus its
+link dependencies. `buildrootfs.sh` runs
+`scripts/install-libext2fs.sh` to stage the installer’s runtime shared
+libraries, including libext2fs and its dependencies, into the target rootfs.
+The live kernel must include ext4, FAT, ISO9660, and drivers for the target
+storage controller.
+
+No disk utility commands are required at runtime. The installer uses Linux
+block-device ioctls and system calls, and mounts the ISO at `/run/install-media`
+to read its separate `/install` payload. `finalize-rootfs.sh` creates
+`build/tinos-rootfs.tar`; `buildIso.sh` packages it with the Limine EFI
+application and kernel.

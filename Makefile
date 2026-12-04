@@ -12,7 +12,7 @@ buildUserspace:
 buildInstaller:
 	@mkdir -p build/installer
 	@echo " CC installer"
-	@$(CC) -std=c11 -O2 -Wall -Wextra installer/main.c installer/engine.c -o build/installer/tinos-installer
+	@$(CC) -std=c11 -O2 -Wall -Wextra installer/main.c installer/engine.c installer/diskops.c -lext2fs -lcom_err -le2p -luuid -o build/installer/tinos-installer
 
 buildSystemd:
 	@./scripts/build-systemd.sh

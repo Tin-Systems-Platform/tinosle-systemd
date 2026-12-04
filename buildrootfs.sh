@@ -49,6 +49,8 @@ cp -a "$KERNEL_HEADERS/." "$ROOTFS_DIR/usr/include/"
 echo "Fetching and building systemd and its dependencies"
 "$ROOT_DIR/scripts/build-systemd.sh"
 
+"$ROOT_DIR/scripts/install-libext2fs.sh"
+
 if [[ ! -x "$ROOTFS_DIR/usr/lib/systemd/systemd" ]]; then
     printf 'error: systemd executable was not installed under %s\n' "$ROOTFS_DIR/usr/lib/systemd" >&2
     exit 1
