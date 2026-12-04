@@ -1,0 +1,17 @@
+# External source trees and downloaded release archives.
+/linux/
+/glibc/
+*.tar.*
+
+# Root filesystem output and external build trees, including systemd,
+# libcap, util-linux, glibc, and kernel sources/builds.
+/rootfs/
+/build/
+
+# images and artifacts from the build process, including temporary files
+# and intermediate build outputs.
+*.img
+*.iso
+*.cpio.gz
+
+iso/

@@ -1,0 +1,12 @@
+[Unit]
+Description=Hello Tinos Linux
+After=basic.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/userspace/userspace-init
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
