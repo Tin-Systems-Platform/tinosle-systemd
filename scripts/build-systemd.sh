@@ -7,7 +7,7 @@ set -euo pipefail
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 need() { command -v "$1" >/dev/null 2>&1 || die "required command not found: $1"; }
 
-for cmd in curl python3 tar make meson ninja pkg-config gperf cc c++; do need "$cmd"; done
+for cmd in curl python3 tar make meson ninja pkg-config gperf cc c++ git; do need "$cmd"; done
 
 ROOT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 WORK_DIR=${WORK_DIR:-"$ROOT_DIR/build/systemd"}
@@ -80,6 +80,15 @@ UTIL_LINUX_SRC="$WORK_DIR/src/util-linux-$UTIL_LINUX_VERSION"
 SYSTEMD_SRC="$WORK_DIR/src/systemd-$SYSTEMD_VERSION"
 UTIL_LINUX_BUILD="$WORK_DIR/build/util-linux-$UTIL_LINUX_VERSION"
 SYSTEMD_BUILD="$WORK_DIR/build/systemd-$SYSTEMD_VERSION"
+
+# devtmpfs is a single kernel-maintained filesystem instance, so the kernel
+# cannot apply tmpfs size limits to it during a later mount. Keep the patch in
+# this repository and reapply it whenever systemd is fetched.
+SYSTEMD_PATCH="$ROOT_DIR/patches/systemd/0001-dont-limit-devtmpfs-size.patch"
+if ! grep -Fqx '#define TMPFS_LIMITS_DEV             ""' "$SYSTEMD_SRC/src/basic/mountpoint-util.h"; then
+    git -c core.attributesFile=/dev/null apply --directory="$SYSTEMD_SRC" "$SYSTEMD_PATCH"
+fi
+
 LIB_DIR="$ROOTFS_DIR/usr/lib"
 PKG_CONFIG_PATH="$LIB_DIR/pkgconfig:$ROOTFS_DIR/usr/share/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
 PKG_CONFIG_SYSROOT_DIR="$ROOTFS_DIR"

@@ -9,6 +9,9 @@ echo "Finalizing root filesystem"
 install -Dm755 "$ROOT_DIR/build/userspace/init" "$ROOTFS_DIR/bin/userspace/userspace-init"
 
 cp -a "$ROOT_DIR/sysd-confs/systemd/system/test.service" "$ROOTFS_DIR/etc/systemd/system/"
+ln -sfn /usr/lib/systemd/system/multi-user.target "$ROOTFS_DIR/etc/systemd/system/default.target"
+install -d "$ROOTFS_DIR/etc/systemd/system/multi-user.target.wants"
+ln -sfn ../test.service "$ROOTFS_DIR/etc/systemd/system/multi-user.target.wants/test.service"
 
 echo "Building rootfs into initramfs.cpio.gz"
 

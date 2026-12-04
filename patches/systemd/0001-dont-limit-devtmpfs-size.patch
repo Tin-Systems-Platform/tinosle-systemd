@@ -1,0 +1,18 @@
+diff --git a/src/basic/mountpoint-util.h b/src/basic/mountpoint-util.h
+--- a/src/basic/mountpoint-util.h
++++ b/src/basic/mountpoint-util.h
+@@ -3,9 +3,7 @@
+ 
+ #include "forward.h"
+ 
+-/* The limit used for /dev itself. 4MB should be enough since device nodes and symlinks don't
+- * consume any space and udev isn't supposed to create regular file either. There's no limit on the
+- * max number of inodes since such limit is hard to guess especially on large storage array
+- * systems. */
+-#define TMPFS_LIMITS_DEV             ",size=4m"
++/* devtmpfs is a single kernel-maintained filesystem instance. Its size cannot be limited by
++ * remounting it, so do not pass tmpfs limits when mounting it. */
++#define TMPFS_LIMITS_DEV             ""
+ 
+ /* The limit used for /dev in private namespaces. 4MB for contents of regular files. The number of
+  * of inodes should be relatively low in private namespaces but for now use a 64k limit. */

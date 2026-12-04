@@ -17,7 +17,12 @@ int main() {
     while (1) {
         printf("cbash> ");
 
-        scanf("%s", cmd);
+        if (!fgets(cmd, sizeof(cmd), stdin)) {
+            printf("\n");
+            break;
+        }
+
+        cmd[strcspn(cmd, "\r\n")] = '\0';
 
         if (strcmp(cmd, "chelp") == 0) {
             chelp();

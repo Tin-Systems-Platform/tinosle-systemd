@@ -3,10 +3,16 @@ Description=Hello Tinos Linux
 After=basic.target
 
 [Service]
-Type=oneshot
+Type=simple
 ExecStart=/bin/userspace/userspace-init
-StandardOutput=journal
-StandardError=journal
+Restart=always
+RestartSec=1
+StandardInput=tty
+StandardOutput=tty
+StandardError=tty
+TTYPath=/dev/console
+TTYReset=yes
+TTYVHangup=yes
 
 [Install]
 WantedBy=multi-user.target
