@@ -37,7 +37,12 @@ int main() {
             printf("goodbye!\n");
             break;
         } else if (strcmp(cmd, "clear") == 0) {
-            printf("\033[2J\033[H");
+            // Clear entire screen
+            printf("\033[2J");
+            fflush(stdout);
+
+            // Move cursor to top-left
+            printf("\033[H");
             fflush(stdout);
         } else {
             printf("unknown command: %s\n", cmd);
